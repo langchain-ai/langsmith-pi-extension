@@ -3,7 +3,11 @@ import {
   type ExtensionAPI,
   VERSION as PI_RUNTIME_VERSION,
 } from "@earendil-works/pi-coding-agent";
-import { Client, RunTree } from "langsmith";
+import { Client, RunTree, type RunTreeConfig } from "langsmith";
+import {
+  createCodingAgentRunTree,
+  createMutedCodingAgentChildRun,
+} from "@langchain/plugins-base/privacy";
 import { getCurrentRunTree } from "langsmith/singletons/traceable";
 import { type Config, ConfigSchema, DEFAULT_PROJECT, getConfig } from "./config.js";
 import { codingAgentMetadata } from "./metadata.js";
@@ -347,7 +351,7 @@ async function safeEnd(
   await run?.patchRun();
 }
 
-function createRootRun(
+function rootRunConfig(
   client: Client,
   extensionConfig: Config,
   prompt: string,
@@ -355,9 +359,8 @@ function createRootRun(
   cwd: string,
   threadId: string | undefined,
   turnNumber: number,
-  parent: RunTree | undefined,
-): RunTree {
-  const config = {
+): RunTreeConfig {
+  return {
     name: "Pi agent run",
     run_type: "chain",
     project_name: extensionConfig.project,
@@ -376,8 +379,16 @@ function createRootRun(
       ...(replica.updates ? { updates: replica.updates } : {}),
     })),
   };
+}
 
+function createRootRun(config: RunTreeConfig, parent: RunTree | undefined): RunTree {
   return parent?.createChild(config) ?? new RunTree(config);
+}
+
+function createMutedRootRun(config: RunTreeConfig, parent: RunTree | undefined): RunTree {
+  return parent
+    ? createMutedCodingAgentChildRun(parent, config, "pi")
+    : createCodingAgentRunTree(config, "pi", "metadata");
 }
 
 export interface LangSmithExtensionOptions {
@@ -412,6 +423,7 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
         })
       : await getConfig();
   const enabled = config.enabled;
+  let muted = config.defaultMuted ?? false;
 
   const client = enabled
     ? (options?.client ?? new Client({ apiKey: config.api_key, apiUrl: config.api_url }))
@@ -431,19 +443,30 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
     return next;
   };
 
+  const tracingStatus = (status: string) => (muted ? `${status} (muted)` : status);
+  const statusText = () => (enabled ? tracingStatus("LangSmith: tracing") : "LangSmith: disabled");
+
   pi.on("session_start", async (_event, ctx) => {
-    if (enabled) {
-      ctx.ui.setStatus(STATUS_KEY, "LangSmith: tracing");
-    } else {
-      ctx.ui.setStatus(STATUS_KEY, "LangSmith: disabled");
-    }
+    ctx.ui.setStatus(STATUS_KEY, statusText());
   });
 
   pi.registerCommand("langsmith-tracing", {
-    description: "Show LangSmith tracing status for this Pi session",
-    handler: async (_args, ctx) => {
+    description: "Show LangSmith tracing status, or mute/unmute trace content for this session",
+    handler: async (args, ctx) => {
+      const action = args.trim().toLowerCase();
+      if (enabled && (action === "mute" || action === "unmute")) {
+        muted = action === "mute";
+        ctx.ui.setStatus(STATUS_KEY, statusText());
+        ctx.ui.notify(
+          muted
+            ? "LangSmith tracing muted: new runs keep timing and usage but no prompt, tool or reply content."
+            : "LangSmith tracing unmuted: new runs include full content.",
+          "info",
+        );
+        return;
+      }
       const message = enabled
-        ? `LangSmith tracing is enabled${active ? ` (active trace ${active.root.id})` : ""}.`
+        ? `LangSmith tracing is enabled${muted ? " and muted" : ""}${active ? ` (active trace ${active.root.id})` : ""}. Use /langsmith-tracing mute or unmute to change it.`
         : "LangSmith tracing is disabled. Set TRACE_TO_LANGSMITH=true and configure LANGSMITH_PI_API_KEY (or LANGSMITH_PI_ENDPOINT for self-hosted) to enable it.";
       ctx.ui.notify(message, enabled ? "info" : "warning");
     },
@@ -490,23 +513,23 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
           : content.filter((part) => part.type === "image").length
         : (event.images?.length ?? 0);
 
+    const rootConfig = rootRunConfig(
+      client,
+      config,
+      prompt,
+      imageCount,
+      ctx.cwd,
+      threadId,
+      nextUserTurn(threadId),
+    );
     active = {
-      root: createRootRun(
-        client,
-        config,
-        prompt,
-        imageCount,
-        ctx.cwd,
-        threadId,
-        nextUserTurn(threadId),
-        parent,
-      ),
+      root: muted ? createMutedRootRun(rootConfig, parent) : createRootRun(rootConfig, parent),
       turns: new Map(),
       deferNextLlmToNextTurn: false,
       tools: new Map(),
     };
     await safePost(active.root);
-    ctx.ui.setStatus(STATUS_KEY, "LangSmith: tracing run");
+    ctx.ui.setStatus(STATUS_KEY, tracingStatus("LangSmith: tracing run"));
   });
 
   pi.on("session_compact", async (event) => {
@@ -683,7 +706,7 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
     await safeEnd(active.root, active.loopResult);
 
     active = undefined;
-    ctx.ui.setStatus(STATUS_KEY, "LangSmith: traced");
+    ctx.ui.setStatus(STATUS_KEY, tracingStatus("LangSmith: traced"));
   });
 
   pi.on("agent_settled", async (_event, ctx) => {
@@ -697,7 +720,7 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
     // Clear before awaiting so a run started meanwhile isn't dropped.
     active = undefined;
     await safeEnd(settled.root, settled.loopResult ?? { outputs: { incomplete: true } });
-    ctx.ui.setStatus(STATUS_KEY, "LangSmith: traced");
+    ctx.ui.setStatus(STATUS_KEY, tracingStatus("LangSmith: traced"));
   });
 
   pi.on("session_shutdown", async (_event, ctx) => {

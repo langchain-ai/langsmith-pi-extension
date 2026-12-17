@@ -97,3 +97,30 @@ it("nests agent runs under the current traceable run", async () => {
   expect(root!.parent_run_id).toBe(parent!.id);
   expect(root!.trace_id).toBe(parent!.trace_id);
 });
+
+it("keeps a muted agent run nested under the host's trace and project", async () => {
+  const host = mockClient();
+  const pi = mockClient();
+  const parent = new RunTree({
+    name: "host run",
+    run_type: "chain",
+    client: host.client,
+    project_name: "host-project",
+  });
+
+  await withRunTree(parent, async () => {
+    await replayExtension(
+      (api) => extension(api, { client: pi.client, config: { enabled: true, defaultMuted: true } }),
+      await recording(),
+    );
+  });
+
+  const runs = await getPostedRuns(host.client, host.callSpy);
+  const root = runs.find((run) => run.name === "Pi agent run");
+  expect(root).toMatchObject({
+    parent_run_id: parent.id,
+    trace_id: parent.trace_id,
+    session_name: "host-project",
+  });
+  expect(JSON.stringify(runs)).not.toContain("src/config.ts");
+});
