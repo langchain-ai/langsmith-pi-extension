@@ -17,6 +17,9 @@ importers:
 
   .:
     dependencies:
+      '@langchain/plugins-base':
+        specifier: 0.7.7
+        version: 0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
       langsmith:
         specifier: ^0.11.4
         version: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
@@ -463,6 +466,13 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@langchain/plugins-base@0.7.7':
+    resolution: {integrity: sha512-mRxmvMKwNcNKq12g/h64sJ30w1Crd764j8QOl81l71aFgdj2MOYP9M2D7FSFf3aUdpNtWQHB7O1I3lTF7UGTJQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      langsmith: ^0.11.4
 
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
@@ -2205,6 +2215,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@langchain/plugins-base@0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))':
+    dependencies:
+      langsmith: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
 
   '@manypkg/find-root@3.1.0':
     dependencies:
