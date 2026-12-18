@@ -347,6 +347,30 @@ async function safeEnd(
   await run?.patchRun();
 }
 
+async function endOpenChildren(
+  trace: TraceContext,
+  errors: { tool: string; llm: string },
+): Promise<void> {
+  for (const tool of trace.tools.values()) {
+    await safeEnd(tool, { error: errors.tool });
+  }
+  trace.tools.clear();
+
+  if (trace.pendingLlm) {
+    const pending = trace.pendingLlm;
+    trace.pendingLlm = undefined;
+    await startLlmRun(trace, trace.currentTurn ?? trace.root, pending);
+  }
+  await safeEnd(trace.currentLlm, { error: errors.llm });
+  trace.currentLlm = undefined;
+
+  for (const turn of trace.turns.values()) {
+    await safeEnd(turn, { outputs: { incomplete: true } });
+  }
+  trace.currentTurn = undefined;
+  trace.turns.clear();
+}
+
 function createRootRun(
   client: Client,
   extensionConfig: Config,
@@ -461,6 +485,10 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
       staleSettles++;
       await safeEnd(previous.root, previous.loopResult);
     } else if (previous) {
+      await endOpenChildren(previous, {
+        tool: "Trace replaced by a new Pi run",
+        llm: "Trace replaced by a new Pi run",
+      });
       await safeEnd(previous.root, {
         outputs: { interruptedByNextRun: true },
         error: "Trace replaced by a new Pi run",
@@ -633,6 +661,17 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
     });
     active.currentLlm = undefined;
 
+    if (active.turns.get(event.turnIndex) === turn) {
+      active.turns.delete(event.turnIndex);
+    } else if (turn) {
+      for (const [idx, candidate] of active.turns) {
+        if (candidate === turn) {
+          active.turns.delete(idx);
+          break;
+        }
+      }
+    }
+
     await safeEnd(turn, {
       outputs: { messages: convertMessages([event.message]), toolResults: event.toolResults },
     });
@@ -642,25 +681,10 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
   pi.on("agent_end", async (event, ctx) => {
     if (!active) return;
 
-    for (const tool of active.tools.values()) {
-      await safeEnd(tool, { error: "Pi run ended before tool_execution_end" });
-    }
-    active.tools.clear();
-
-    if (active.pendingLlm) {
-      const pending = active.pendingLlm;
-      active.pendingLlm = undefined;
-      await startLlmRun(active, active.currentTurn ?? active.root, pending);
-    }
-    await safeEnd(active.currentLlm, {
-      error: "Pi run ended before LLM message finalized",
+    await endOpenChildren(active, {
+      tool: "Pi run ended before tool_execution_end",
+      llm: "Pi run ended before LLM message finalized",
     });
-    for (const turn of active.turns.values()) {
-      await safeEnd(turn, { outputs: { incomplete: true } });
-    }
-    active.currentLlm = undefined;
-    active.currentTurn = undefined;
-    active.turns.clear();
 
     const lastMessage = event.messages.at(-1);
     let error: string | undefined = undefined;
@@ -702,13 +726,9 @@ export default async function (pi: ExtensionAPI, options?: LangSmithExtensionOpt
 
   pi.on("session_shutdown", async (_event, ctx) => {
     if (active) {
-      if (active.pendingLlm) {
-        const pending = active.pendingLlm;
-        active.pendingLlm = undefined;
-        await startLlmRun(active, active.currentTurn ?? active.root, pending);
-      }
-      await safeEnd(active.currentLlm, {
-        error: "Pi session shut down before LLM message finalized",
+      await endOpenChildren(active, {
+        tool: "Pi session shut down before tool_execution_end",
+        llm: "Pi session shut down before LLM message finalized",
       });
       await safeEnd(
         active.root,
