@@ -25,6 +25,8 @@ Run Pi as usual. When a session starts, the extension reports whether LangSmith 
 /langsmith-tracing
 ```
 
+Run `/langsmith-tracing mute` to keep timing and usage but drop prompt, tool and reply content from new runs, and `/langsmith-tracing unmute` to switch back.
+
 By default, traces are written to the `pi-coding-agent` LangSmith project.
 
 ## Configuration
@@ -46,6 +48,7 @@ Configuration can come from environment variables or JSON config files. Values a
 | `LANGSMITH_PI_PROJECT`        | LangSmith project name. Falls back to `LANGSMITH_PROJECT`. Defaults to `pi-coding-agent`.                           |
 | `LANGSMITH_PI_METADATA`       | JSON object added to the root run metadata. Falls back to `LANGSMITH_METADATA`.                                     |
 | `LANGSMITH_PI_RUNS_ENDPOINTS` | JSON array of replica run destinations. Falls back to `LANGSMITH_RUNS_ENDPOINTS`.                                   |
+| `LANGSMITH_PI_DEFAULT_MUTED`  | Starts every session muted when set to `true`. Falls back to `LANGSMITH_DEFAULT_MUTED`.                             |
 
 Example:
 
@@ -78,14 +81,15 @@ Create either `~/.pi/langsmith.json` for global settings or `.pi/langsmith.json`
 }
 ```
 
-| Field      | Required | Default               | Description                                                                      |
-| ---------- | -------- | --------------------- | -------------------------------------------------------------------------------- |
-| `enabled`  | Yes      | `false`               | Set to `true` to enable tracing from the config file.                            |
-| `api_key`  | No\*     | -                     | LangSmith API key. Required unless provided by environment variable or replicas. |
-| `api_url`  | No       | LangSmith SDK default | LangSmith API URL, usually `https://api.smith.langchain.com`.                    |
-| `project`  | No       | `pi-coding-agent`     | LangSmith project name.                                                          |
-| `metadata` | No       | -                     | Object merged into root trace metadata.                                          |
-| `replicas` | No       | -                     | Array of additional LangSmith destinations to replicate traces to.               |
+| Field          | Required | Default               | Description                                                                      |
+| -------------- | -------- | --------------------- | -------------------------------------------------------------------------------- |
+| `enabled`      | Yes      | `false`               | Set to `true` to enable tracing from the config file.                            |
+| `api_key`      | No\*     | -                     | LangSmith API key. Required unless provided by environment variable or replicas. |
+| `api_url`      | No       | LangSmith SDK default | LangSmith API URL, usually `https://api.smith.langchain.com`.                    |
+| `project`      | No       | `pi-coding-agent`     | LangSmith project name.                                                          |
+| `metadata`     | No       | -                     | Object merged into root trace metadata.                                          |
+| `replicas`     | No       | -                     | Array of additional LangSmith destinations to replicate traces to.               |
+| `defaultMuted` | No       | `false`               | Starts every session muted so runs keep timing and usage but no content.         |
 
 ### Replicas
 
