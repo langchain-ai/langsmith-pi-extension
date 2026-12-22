@@ -1,6 +1,13 @@
-import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
+
+import {
+  type CommonConfig,
+  type CommonConfigResult,
+  mergeCommonConfig,
+  parseCommonConfig,
+  readCommonConfigFile,
+} from "@langchain/plugins-base/settings";
 
 import { z } from "zod";
 
@@ -28,9 +35,24 @@ const ReplicaSchema = z.preprocess(
 
 export const DEFAULT_PROJECT = "pi-coding-agent";
 
+const NO_MANAGED_CONFIG: CommonConfigResult = { status: "absent", common: {}, diagnostics: [] };
+
+const PI_CONFIG_FIELDS = [
+  "enabled",
+  "defaultMuted",
+  "api_key",
+  "api_url",
+  "project",
+  "metadata",
+  "replicas",
+] as const;
+
 export const ConfigSchema = z.object({
   // TRACE_TO_LANGSMITH == true
   enabled: z.boolean(),
+
+  // LANGSMITH_PI_DEFAULT_MUTED or LANGSMITH_DEFAULT_MUTED
+  defaultMuted: z.boolean().optional(),
 
   // LANGSMITH_PI_API_KEY or LANGSMITH_API_KEY
   api_key: z.string().optional(),
@@ -78,13 +100,15 @@ const stripUndefined = <T extends Record<string, unknown>>(value: T): Partial<T>
   ) as Partial<T>;
 };
 
-async function readConfigFile(file: string): Promise<Partial<Config> | undefined> {
-  try {
-    const data = await fs.readFile(file, "utf-8");
-    return PartialConfigSchema.parse(JSON.parse(data));
-  } catch {
-    return undefined;
-  }
+const pickPiFields = (raw: Record<string, unknown>) => {
+  const present = PI_CONFIG_FIELDS.filter((field) => Object.hasOwn(raw, field));
+  return Object.fromEntries(present.map((field) => [field, raw[field]]));
+};
+
+function readPiConfigFile(file: string): CommonConfig {
+  const { raw, common } = readCommonConfigFile(file);
+  if (raw === undefined) return common;
+  return parseCommonConfig(pickPiFields(raw)).common;
 }
 
 function getVar(suffix: string, env: Record<string, string | undefined>): string | undefined {
@@ -93,10 +117,12 @@ function getVar(suffix: string, env: Record<string, string | undefined>): string
 
 const readConfigEnv = (env: Record<string, string | undefined>): Partial<Config> => {
   const enabled = parseBoolean(env.TRACE_TO_LANGSMITH);
+  const defaultMuted = parseBoolean(getVar("DEFAULT_MUTED", env));
 
   return stripUndefined(
     PartialConfigSchema.parse({
       enabled,
+      defaultMuted,
       api_key: getVar("API_KEY", env),
       api_url: getVar("ENDPOINT", env),
       project: getVar("PROJECT", env),
@@ -117,17 +143,21 @@ export async function getConfig(options?: {
   const cwd = options?.cwd ?? process.cwd();
   const env = options?.env ?? process.env;
 
+  const projectFile = readPiConfigFile(path.join(cwd, ".pi", "langsmith.json"));
+  const userFile = readPiConfigFile(path.join(home, ".pi", "langsmith.json"));
   const envConfig = readConfigEnv(env);
-  const [globalConfig, localConfig] = await Promise.all([
-    readConfigFile(path.join(home, ".pi", "langsmith.json")),
-    readConfigFile(path.join(cwd, ".pi", "langsmith.json")),
-  ]);
+  const merged = mergeCommonConfig(
+    { harness: projectFile, user: userFile, managed: NO_MANAGED_CONFIG, env: envConfig },
+    { envFirst: true },
+  );
 
   return ConfigSchema.parse({
-    project: DEFAULT_PROJECT,
-    enabled: false,
-    ...globalConfig,
-    ...localConfig,
-    ...envConfig,
+    enabled: merged.enabled,
+    defaultMuted: merged.defaultMuted,
+    api_key: merged.api_key,
+    api_url: merged.api_url,
+    project: merged.project ?? DEFAULT_PROJECT,
+    metadata: envConfig.metadata ?? projectFile.metadata ?? userFile.metadata,
+    replicas: merged.replicas,
   });
 }

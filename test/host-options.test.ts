@@ -1,19 +1,13 @@
 import { expect, it } from "vitest";
-import * as fs from "node:fs";
 import { RunTree } from "langsmith";
 import { traceable, withRunTree } from "langsmith/traceable";
 import extension from "../src/index";
 import { replayExtension } from "./utils/replay";
 import { mockClient } from "./utils/mock_client";
+import { decodeBody, toolCallsRecording } from "./utils/recording";
 
 // Deliberately no TRACE_TO_LANGSMITH stub: these tests cover hosts that
 // configure the extension programmatically instead of via the environment.
-
-const recording = () =>
-  fs.promises.readFile(
-    new URL("./recordings/anthropic-tool-calls.jsonl", import.meta.url),
-    "utf-8",
-  );
 
 const getPostedRuns = async (
   client: ReturnType<typeof mockClient>["client"],
@@ -26,11 +20,7 @@ const getPostedRuns = async (
       if (fetchArgs.method !== "POST" || !new URL(url).pathname.endsWith("/runs")) {
         return undefined;
       }
-      const body =
-        typeof fetchArgs.body === "string"
-          ? fetchArgs.body
-          : new TextDecoder().decode(fetchArgs.body as Uint8Array);
-      return JSON.parse(body) as {
+      return JSON.parse(decodeBody(fetchArgs.body)) as {
         id: string;
         name: string;
         trace_id: string;
@@ -46,7 +36,7 @@ it("enables tracing from an options-provided config", async () => {
 
   await replayExtension(
     (pi) => extension(pi, { client, config: { enabled: true } }),
-    await recording(),
+    await toolCallsRecording(),
   );
 
   const runs = await getPostedRuns(client, callSpy);
@@ -64,7 +54,7 @@ it("nests agent runs under a host-provided parent run tree", async () => {
   await withRunTree(parent, async () => {
     await replayExtension(
       (pi) => extension(pi, { client, config: { enabled: true } }),
-      await recording(),
+      await toolCallsRecording(),
     );
   });
 
@@ -82,7 +72,7 @@ it("nests agent runs under the current traceable run", async () => {
     async () => {
       await replayExtension(
         (pi) => extension(pi, { client, config: { enabled: true } }),
-        await recording(),
+        await toolCallsRecording(),
       );
     },
     { name: "host run", run_type: "chain", client, tracingEnabled: true },
@@ -96,4 +86,31 @@ it("nests agent runs under the current traceable run", async () => {
   expect(root).toBeDefined();
   expect(root!.parent_run_id).toBe(parent!.id);
   expect(root!.trace_id).toBe(parent!.trace_id);
+});
+
+it("keeps a muted agent run nested under the host's trace and project", async () => {
+  const host = mockClient();
+  const pi = mockClient();
+  const parent = new RunTree({
+    name: "host run",
+    run_type: "chain",
+    client: host.client,
+    project_name: "host-project",
+  });
+
+  await withRunTree(parent, async () => {
+    await replayExtension(
+      (api) => extension(api, { client: pi.client, config: { enabled: true, defaultMuted: true } }),
+      await toolCallsRecording(),
+    );
+  });
+
+  const runs = await getPostedRuns(host.client, host.callSpy);
+  const root = runs.find((run) => run.name === "Pi agent run");
+  expect(root).toMatchObject({
+    parent_run_id: parent.id,
+    trace_id: parent.trace_id,
+    session_name: "host-project",
+  });
+  expect(JSON.stringify(runs)).not.toContain("src/config.ts");
 });
