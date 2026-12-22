@@ -2,4 +2,4 @@
 "@langchain/langsmith-pi-extension": patch
 ---
 
-Close open tool and turn child runs on session shutdown and run replacement, and stop re-patching completed turns on `agent_end`.
+Close open tool, LLM and turn child runs as failed when a Pi run ends, is replaced or the session shuts down, and stop re-patching runs that already closed.
