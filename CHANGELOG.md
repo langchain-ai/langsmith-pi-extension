@@ -1,5 +1,17 @@
 # @langchain/langsmith-pi-extension
 
+## 0.3.0
+
+### Minor Changes
+
+- [#63](https://github.com/langchain-ai/langsmith-pi-extension/pull/63) [`ab2635b`](https://github.com/langchain-ai/langsmith-pi-extension/commit/ab2635b1b73996a1e1bf681321b157364a59392a) Thanks [@ejaimez14](https://github.com/ejaimez14)! - Add `/langsmith-tracing mute` and a `defaultMuted` setting so traces can keep timing and usage without prompt, tool or reply content. A broken `.pi/langsmith.json` now mutes tracing and turns it off instead of being skipped.
+
+### Patch Changes
+
+- [#61](https://github.com/langchain-ai/langsmith-pi-extension/pull/61) [`bd21c02`](https://github.com/langchain-ai/langsmith-pi-extension/commit/bd21c025b2355236f46fd0af26b0594c75162de7) Thanks [@kvnloo](https://github.com/kvnloo)! - Close open tool, LLM and turn child runs as failed when a Pi run ends, is replaced or the session shuts down, and stop re-patching runs that already closed.
+
+- [#49](https://github.com/langchain-ai/langsmith-pi-extension/pull/49) [`b3a9eee`](https://github.com/langchain-ai/langsmith-pi-extension/commit/b3a9eee224dd922ba46bdbb83729f208c1b2dad5) Thanks [@dependabot](https://github.com/apps/dependabot)! - Support Pi 1.x custom-message agent starts while preserving prompt text and image counts in traces.
+
 ## 0.2.1
 
 ### Patch Changes
