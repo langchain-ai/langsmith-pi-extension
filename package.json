@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@langchain/plugins-base": "0.7.7",
-    "langsmith": "^0.11.4",
+    "langsmith": "^0.16.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -55,7 +55,7 @@
     "@earendil-works/pi-ai": "^1.4.0",
     "@earendil-works/pi-coding-agent": "^1.11.0",
     "@types/node": "^26.1.2",
-    "oxfmt": "^0.75.0",
+    "oxfmt": "^0.85.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.2"
   },
