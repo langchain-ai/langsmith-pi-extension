@@ -11,7 +11,7 @@ overrides:
   protobufjs: 7.6.6
   undici: 8.12.3
   vite: 8.3.7
-  ws: 8.23.0
+  ws: 8.23.4
 
 importers:
 
@@ -19,10 +19,10 @@ importers:
     dependencies:
       '@langchain/plugins-base':
         specifier: 0.7.7
-        version: 0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
+        version: 0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))
       langsmith:
         specifier: ^0.11.4
-        version: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+        version: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       zod:
         specifier: ^4.4.3
         version: 4.6.7
@@ -35,10 +35,10 @@ importers:
         version: 3.0.3
       '@earendil-works/pi-ai':
         specifier: ^1.4.0
-        version: 1.4.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+        version: 1.4.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       '@earendil-works/pi-coding-agent':
         specifier: ^1.11.0
-        version: 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(ws@8.23.0)(zod@4.6.7)
+        version: 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7)
       '@types/node':
         specifier: ^26.1.2
         version: 26.6.6
@@ -1159,7 +1159,7 @@ packages:
       '@opentelemetry/exporter-trace-otlp-proto': '*'
       '@opentelemetry/sdk-trace-base': '*'
       openai: '*'
-      ws: 8.23.0
+      ws: 8.23.4
     peerDependenciesMeta:
       '@opentelemetry/api':
         optional: true
@@ -1307,7 +1307,7 @@ packages:
       '@smithy/hash-node': '>=4.3.0 <5'
       '@smithy/signature-v4': '>=5.4.0 <6'
       undici: 8.12.3
-      ws: 8.23.0
+      ws: 8.23.4
       zod: ^3.25 || ^4.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
@@ -1332,7 +1332,7 @@ packages:
       '@smithy/signature-v4': '>=5.4.0 <6'
       google-auth-library: '>=9.15.1 <12'
       undici: 8.12.3
-      ws: 8.23.0
+      ws: 8.23.4
       zod: ^3.25 || ^4.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
@@ -1606,8 +1606,8 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -1963,9 +1963,9 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
-  '@earendil-works/pi-agent-core@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)':
+  '@earendil-works/pi-agent-core@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)':
     dependencies:
-      '@earendil-works/pi-ai': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+      '@earendil-works/pi-ai': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       '@earendil-works/pi-schema': 1.11.0
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -1980,7 +1980,7 @@ snapshots:
       - ws
       - zod
 
-  '@earendil-works/pi-ai@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)':
+  '@earendil-works/pi-ai@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.129.0(zod@4.6.7)
       '@aws-sdk/client-bedrock-runtime': 3.1127.0
@@ -1991,7 +1991,7 @@ snapshots:
       '@smithy/node-http-handler': 4.12.1
       http-proxy-agent: 9.1.0
       https-proxy-agent: 9.1.0
-      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       partial-json: 0.1.7
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -2006,7 +2006,7 @@ snapshots:
       - ws
       - zod
 
-  '@earendil-works/pi-ai@1.4.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)':
+  '@earendil-works/pi-ai@1.4.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.129.0(zod@4.6.7)
       '@aws-sdk/client-bedrock-runtime': 3.1127.0
@@ -2015,7 +2015,7 @@ snapshots:
       '@smithy/node-http-handler': 4.12.1
       http-proxy-agent: 9.1.0
       https-proxy-agent: 9.1.0
-      openai: 7.19.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+      openai: 7.19.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       partial-json: 0.1.7
       typebox: 1.3.27
     transitivePeerDependencies:
@@ -2035,10 +2035,10 @@ snapshots:
     dependencies:
       quickjs-wasi: 3.6.2
 
-  '@earendil-works/pi-coding-agent@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(ws@8.23.0)(zod@4.6.7)':
+  '@earendil-works/pi-coding-agent@1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7)':
     dependencies:
-      '@earendil-works/pi-agent-core': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
-      '@earendil-works/pi-ai': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+      '@earendil-works/pi-agent-core': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
+      '@earendil-works/pi-ai': 1.11.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       '@earendil-works/pi-codemode': 1.11.0
       '@earendil-works/pi-mcp': 1.11.0
       '@earendil-works/pi-schema': 1.11.0
@@ -2188,7 +2188,7 @@ snapshots:
       google-auth-library: 10.9.1
       p-retry: 4.6.2
       protobufjs: 7.6.6
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -2199,7 +2199,7 @@ snapshots:
       google-auth-library: 10.9.1
       p-retry: 4.6.2
       protobufjs: 7.6.6
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -2216,9 +2216,9 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@langchain/plugins-base@0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))':
+  '@langchain/plugins-base@0.7.7(langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))':
     dependencies:
-      langsmith: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      langsmith: 0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
 
   '@manypkg/find-root@3.1.0':
     dependencies:
@@ -2730,13 +2730,13 @@ snapshots:
       jwa: 2.0.1
       safe-buffer: 5.2.1
 
-  langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0):
+  langsmith@0.11.4(@opentelemetry/api@1.9.0)(openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4):
     dependencies:
       p-queue: 6.6.2
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
-      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
-      ws: 8.23.0
+      openai: 7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
+      ws: 8.23.4
 
   launch-editor@2.14.2:
     dependencies:
@@ -2827,21 +2827,21 @@ snapshots:
 
   obug@3.0.0: {}
 
-  openai@7.19.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7):
+  openai@7.19.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.82
       '@smithy/signature-v4': 5.7.5
       undici: 8.12.3
-      ws: 8.23.0
+      ws: 8.23.4
       zod: 4.6.7
 
-  openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7):
+  openai@7.59.0(@aws-sdk/credential-provider-node@3.972.82)(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.82
       '@smithy/signature-v4': 5.7.5
       google-auth-library: 10.9.1
       undici: 8.12.3
-      ws: 8.23.0
+      ws: 8.23.4
       zod: 4.6.7
 
   oxfmt@0.75.0:
@@ -3063,7 +3063,7 @@ snapshots:
 
   why-is-node-running@3.2.1: {}
 
-  ws@8.23.0: {}
+  ws@8.23.4: {}
 
   yaml@2.9.0: {}
 
